@@ -20,7 +20,15 @@ async def _put_image() -> Attachment:
     #  3. Use BytesIO to load bytes of image
     #  4. Upload file with client
     #  5. Return Attachment object with title (file name), url and type (mime type)
-    raise NotImplementedError
+    async with DialBucketClient(api_key=API_KEY, base_url=DIAL_URL) as dial_bucket_client:
+
+        with open(image_path, "rb") as f:
+            image_bytes = f.read()
+
+        bytes_of_image = BytesIO(image_bytes)
+
+        attachment = await dial_bucket_client.put_file(file_name, mime_type_png, bytes_of_image)
+        return Attachment(file_name, attachment.get('url'), mime_type_png)
 
 
 def start() -> None:
@@ -38,7 +46,18 @@ def start() -> None:
     #        adapts this attachment to Message content in appropriate format for Model.
     #  TRY THIS APPROACH WITH DIFFERENT MODELS!
     #  Optional: Try upload 2+ pictures for analysis
-    raise NotImplementedError
+    dial_model_client = DialModelClient(api_key=API_KEY, deployment_name='gpt-4o', endpoint=DIAL_CHAT_COMPLETIONS_ENDPOINT)
+    attachment = asyncio.run(_put_image())
+    print(attachment)
+
+    dial_model_client.get_completion(
+        [
+            Message(
+                Role.USER,
+                "What do you see on this picture?",
+                CustomContent(attachments=[attachment]))
+         ]
+    )
 
 
 start()

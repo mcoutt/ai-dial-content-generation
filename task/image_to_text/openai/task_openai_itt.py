@@ -14,6 +14,16 @@ def start() -> None:
     with open(image_path, "rb") as image_file:
         image_bytes = image_file.read()
     base64_image = base64.b64encode(image_bytes).decode('utf-8')
+    messages = ContentedMessage(
+        Role.USER,
+        [
+            TxtContent(text="What is in this image?"),
+            ImgContent(image_url=ImgUrl(f"data:image/jpeg;base64,{base64_image}"))
+            # ImgContent(image_url=ImgUrl(url="https://a-z-animals.com/media/2019/11/Elephant-male-1024x535.jpg"))
+    ])
+
+    dial_client = DialModelClient(DIAL_CHAT_COMPLETIONS_ENDPOINT, 'gpt-4o', API_KEY)
+    dial_client.get_completion([messages])
 
     # TODO:
     #  1. Create DialModelClient
@@ -25,7 +35,6 @@ def start() -> None:
     #        Specification but since requests are going to the DIAL Core, we can use different models and DIAL Core
     #        will adapt them to format Gemini or Anthropic is using. In case if we go directly to
     #        the https://api.anthropic.com/v1/complete we need to follow Anthropic request Specification (the same for gemini)
-    raise NotImplementedError
 
 
 start()
